@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Prototipe Aplikasi Anti-Perundungan (Remix)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        /* Style untuk meniru frame ponsel yang responsif */
+        .phone-container {
+            max-width: 420px;
+            width: 100%;
+            height: 95vh; /* Menggunakan persentase tinggi layar */
+            max-height: 840px; /* Batas tinggi maksimal */
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+        }
+        /* Custom scrollbar style */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 5px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background-color: #a78bfa; /* violet-400 */
+            border-radius: 20px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background-color: #f3f4f6; /* gray-100 */
+        }
+        #drag-handle {
+            touch-action: none; /* Mencegah scrolling halaman saat drag di mobile */
+        }
+    </style>
+</head>
+<body class="bg-indigo-50 flex items-center justify-center min-h-screen p-4">
+
+    <div id="app-container" class="phone-container relative w-full bg-white rounded-3xl overflow-hidden flex flex-col">
+
+        <!-- Screen: Halaman Utama (Pelaporan) -->
+        <main id="report-screen" class="relative flex flex-col flex-grow text-gray-800 text-center transition-opacity duration-300 overflow-hidden">
+            <div class="flex flex-col items-center justify-center p-6 w-full flex-grow">
+                <img src="Tak berjudul183_20250906210432.png" alt="Ilustrasi Dukungan" class="w-64 h-64 mb-8 object-contain">
+                <h1 class="text-3xl font-bold mb-3 text-gray-900">Kamu Nggak Sendirian!</h1>
+                <p class="text-gray-500 mb-8 max-w-xs">Kalau kamu lihat atau mengalami perundungan, jangan takut buat cerita ya. Lapor di sini aman dan rahasia, kok.</p>
+                <button id="show-form-btn" class="w-full max-w-sm bg-gradient-to-r from-purple-500 to-indigo-600 hover:opacity-90 text-white font-bold py-4 px-6 rounded-2xl shadow-lg shadow-indigo-500/40 transition-all duration-300 transform hover:scale-105">
+                    Lapor Sekarang!
+                </button>
+            </div>
+
+            <!-- Draggable Info Sheet -->
+            <div id="info-sheet" class="absolute left-0 right-0 w-full bg-indigo-50 rounded-t-3xl shadow-2xl" style="height: 80%; transform: translateY(calc(100% - 150px)); transition: transform 300ms ease-out;">
+                <div id="drag-handle" class="flex justify-center pt-4 pb-2 cursor-grab active:cursor-grabbing">
+                    <div class="w-10 h-1.5 bg-gray-300 rounded-full"></div>
+                </div>
+                <div class="sheet-content px-6 pb-20 overflow-y-auto custom-scrollbar" style="height: calc(100% - 40px);">
+                     <h3 class="text-xl font-bold text-gray-800 mb-4 text-center">Info Singkat Buat Kamu</h3>
+                    <div class="space-y-3 max-w-sm mx-auto text-left">
+                        <div class="bg-white p-4 rounded-xl shadow-sm">
+                            <h4 class="font-bold text-indigo-600">Apa itu Perundungan?</h4>
+                            <p class="text-sm text-gray-600">Tindakan tidak menyenangkan baik secara fisik maupun mental yang membuat seseorang merasa tertekan dan tidak nyaman.</p>
+                        </div>
+                        <div class="bg-white p-4 rounded-xl shadow-sm">
+                            <h4 class="font-bold text-indigo-600">Kenapa Harus Lapor?</h4>
+                            <p class="text-sm text-gray-600">Dengan melapor, kamu membantu menghentikan siklus perundungan dan melindungi dirimu serta orang lain.</p>
+                        </div>
+                         <div class="bg-white p-4 rounded-xl shadow-sm">
+                            <h4 class="font-bold text-indigo-600">Bentuk Perundungan Apa Saja?</h4>
+                            <p class="text-sm text-gray-600">Bisa berupa verbal (ejekan), fisik (pukulan), sosial (pengucilan), atau siber (ancaman online).</p>
+                        </div>
+                        <div class="bg-white p-4 rounded-xl shadow-sm">
+                            <h4 class="font-bold text-indigo-600">Bagaimana Cara Bersikap?</h4>
+                            <p class="text-sm text-gray-600">Tetap tenang, jangan membalas, dan segera cari bantuan dari orang dewasa yang kamu percaya.</p>
+                        </div>
+                         <div class="bg-white p-4 rounded-xl shadow-sm">
+                            <h4 class="font-bold text-indigo-600">Laporanku Aman Gak?</h4>
+                            <p class="text-sm text-gray-600">Aman banget! Semua laporan bersifat rahasia dan identitasmu akan dijaga.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Screen: Halaman Form Pelaporan -->
+        <div id="form-screen" class="hidden flex-col h-full bg-gray-50 transition-opacity duration-300">
+            <header class="p-4 flex items-center border-b border-gray-200"><button id="back-to-main-btn" class="text-gray-400 hover:text-gray-800"><svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" /></svg></button><h2 class="text-xl font-bold text-gray-900 text-center flex-grow">Form Laporan Rahasia</h2><div class="w-6"></div></header>
+            <div class="form-content custom-scrollbar p-6 pb-24 overflow-y-auto flex-grow min-h-0">
+                <form id="report-form" class="space-y-6">
+                    <div><label for="victim" class="block text-sm font-medium text-gray-700 mb-2">Siapa yang mengalami?</label><input type="text" id="victim" name="victim" placeholder="Contoh: Teman, adik kelas, atau aku sendiri" required class="w-full bg-white border border-gray-300 text-gray-900 rounded-lg p-3 focus:ring-indigo-500 focus:border-indigo-500 transition"></div>
+                    <div><label for="bullying-type" class="block text-sm font-medium text-gray-700 mb-2">Apa yang terjadi?</label><textarea id="bullying-type" name="bullying-type" rows="4" placeholder="Coba ceritain singkat kejadiannya..." required class="w-full bg-white border border-gray-300 text-gray-900 rounded-lg p-3 focus:ring-indigo-500 focus:border-indigo-500 transition"></textarea></div>
+                    <div><label for="location-time" class="block text-sm font-medium text-gray-700 mb-2">Kapan dan di mana kejadiannya?</label><input type="text" id="location-time" name="location-time" placeholder="Contoh: Kemarin siang di kantin" required class="w-full bg-white border border-gray-300 text-gray-900 rounded-lg p-3 focus:ring-indigo-500 focus:border-indigo-500 transition"></div>
+                    <div><label for="school" class="block text-sm font-medium text-gray-700 mb-2">Cantumkan nama sekolah (jika perundungan terjadi di sekolah)</label><input type="text" id="school" name="school" placeholder="Contoh: SMA Harapan Bangsa" class="w-full bg-white border border-gray-300 text-gray-900 rounded-lg p-3 focus:ring-indigo-500 focus:border-indigo-500 transition"></div>
+                    <div><label for="bully" class="block text-sm font-medium text-gray-700 mb-2">Siapa yang melakukan? (Kalau tahu)</label><input type="text" id="bully" name="bully" placeholder="Nama atau ciri-cirinya" class="w-full bg-white border border-gray-300 text-gray-900 rounded-lg p-3 focus:ring-indigo-500 focus:border-indigo-500 transition"></div>
+                    <div><label for="contact" class="block text-sm font-medium text-gray-700 mb-2">Nomor HP kamu (Pelapor)</label><input type="tel" id="contact" name="contact" placeholder="Wajib diisi, nomormu aman kok" required class="w-full bg-white border border-gray-300 text-gray-900 rounded-lg p-3 focus:ring-indigo-500 focus:border-indigo-500 transition"><p class="text-xs text-gray-500 mt-2">Tenang, nomormu aman dan cuma dipakai kalau butuh info tambahan.</p></div>
+                    <button type="submit" class="w-full bg-gradient-to-r from-purple-500 to-indigo-600 hover:opacity-90 text-white font-bold py-3 px-6 rounded-2xl shadow-lg shadow-indigo-500/40 transition-all duration-300">Kirim Laporan</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Screen: Halaman Asisten AI -->
+        <main id="ai-screen" class="hidden flex-col h-full bg-gray-100 pb-20">
+            <header class="p-4 flex items-center bg-white border-b border-gray-200 shadow-sm z-10 flex-shrink-0">
+                <div class="flex-grow flex items-center justify-center">
+                    <img src="San.png" alt="Avatar San" class="w-10 h-10 rounded-full mr-3">
+                    <div>
+                        <h2 class="text-lg font-bold text-gray-900">San</h2>
+                        <p class="text-xs text-green-500 font-medium">Online</p>
+                    </div>
+                </div>
+            </header>
+            <div id="chat-log" class="chat-log custom-scrollbar flex-grow p-4 space-y-4 overflow-y-auto min-h-0">
+                <div class="flex items-start gap-3">
+                    <img src="San.png" alt="Avatar San" class="w-8 h-8 rounded-full">
+                    <div class="bg-indigo-500 text-white p-3 rounded-lg rounded-tl-none max-w-[80%]">
+                        <p>Halo! Aku San, asisten virtualmu. Aku di sini untuk membantumu memahami topik-topik di fitur pembelajaran. Ada yang ingin kamu tanyakan?</p>
+                    </div>
+                </div>
+            </div>
+            <footer class="p-4 bg-white border-t border-gray-200 flex-shrink-0">
+                <form id="chat-form" class="flex items-center gap-2">
+                    <input type="text" id="chat-input" placeholder="Tanya San sesuatu..." class="w-full bg-gray-100 border-transparent text-gray-900 rounded-full py-3 px-4 focus:ring-indigo-500 focus:border-indigo-500 transition">
+                    <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold p-3 rounded-full transition-all duration-300 flex-shrink-0">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"></path></svg>
+                    </button>
+                </form>
+            </footer>
+        </main>
+
+        <!-- Screen: Halaman Pembelajaran (Daftar Topik) -->
+        <main id="learn-screen" class="hidden flex-col flex-grow bg-gray-50">
+            <header class="p-4 flex items-center bg-white border-b border-gray-200"><h2 class="text-xl font-bold text-gray-900 text-center flex-grow">Ayo Belajar!</h2></header>
+            <div class="p-4 space-y-4 overflow-y-auto custom-scrollbar">
+                <!-- Topik Card 1: Perundungan -->
+                <div data-topic="perundungan" class="topic-card bg-purple-500 rounded-2xl p-4 flex items-center justify-between text-white shadow-lg shadow-purple-500/30 overflow-hidden relative cursor-pointer">
+                    <div class="z-10">
+                        <h3 class="font-bold text-xl">Perundungan</h3>
+                        <p class="text-sm opacity-80">Pahami & Lawan</p>
+                        <div class="mt-2 bg-white/30 rounded-full h-2 w-24"><div class="bg-white h-full rounded-full" style="width: 10%"></div></div>
+                    </div>
+                   
+                </div>
+                <!-- Topik Card 2: Keadilan -->
+                <div data-topic="keadilan" class="topic-card bg-blue-500 rounded-2xl p-4 flex items-center justify-between text-white shadow-lg shadow-blue-500/30 overflow-hidden relative cursor-pointer">
+                    <div class="z-10"><h3 class="font-bold text-xl">Keadilan & Perdamaian</h3><p class="text-sm opacity-80">Ciptakan Dunia Baik</p><div class="mt-2 bg-white/30 rounded-full h-2 w-24"></div></div>
+                   
+                </div>
+                <!-- Topik Card 3: Kesenjangan -->
+                <div data-topic="kesenjangan" class="topic-card bg-amber-500 rounded-2xl p-4 flex items-center justify-between text-white shadow-lg shadow-amber-500/30 overflow-hidden relative cursor-pointer">
+                    <div class="z-10"><h3 class="font-bold text-xl">Kesenjangan</h3><p class="text-sm opacity-80">Jembatani Perbedaan</p><div class="mt-2 bg-white/30 rounded-full h-2 w-24"></div></div>
+                    
+                </div>
+                <!-- Topik Card 4: Kesetaraan Gender -->
+                <div data-topic="kesetaraan" class="topic-card bg-teal-500 rounded-2xl p-4 flex items-center justify-between text-white shadow-lg shadow-teal-500/30 overflow-hidden relative cursor-pointer">
+                    <div class="z-10"><h3 class="font-bold text-xl">Kesetaraan Gender</h3><p class="text-sm opacity-80">Semua Setara</p><div class="mt-2 bg-white/30 rounded-full h-2 w-24"></div></div>
+                   
+                </div>
+            </div>
+        </main>
+        
+        <!-- Screen: Halaman Cerita Pembelajaran -->
+        <main id="story-screen" class="hidden flex-col flex-grow bg-gray-50">
+            <header class="p-4 flex items-center bg-white border-b border-gray-200"><button id="back-from-story-btn" class="text-gray-400 hover:text-gray-800"><svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" /></svg></button><h2 id="story-title" class="text-xl font-bold text-gray-900 text-center flex-grow"></h2><div class="w-6"></div></header>
+            <div id="story-content" class="flex-grow p-6 overflow-y-auto custom-scrollbar text-gray-700 leading-relaxed"></div>
+            <footer class="p-4 bg-white border-t"><button id="story-next-btn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-6 rounded-2xl transition-all">Lanjut</button></footer>
+        </main>
+
+        <!-- Screen: Halaman Kuis -->
+        <main id="quiz-screen" class="hidden flex-col flex-grow bg-gray-50">
+            <header class="p-4 flex items-center bg-white border-b border-gray-200"><h2 id="quiz-title" class="text-xl font-bold text-gray-900 text-center flex-grow">Kuis Singkat</h2></header>
+            <div id="quiz-content" class="flex-grow p-6 overflow-y-auto custom-scrollbar"></div>
+            <div id="quiz-result" class="p-6 text-center"></div>
+        </main>
+
+        <!-- Screen: Halaman Sukses -->
+        <main id="success-screen" class="hidden flex-col flex-grow items-center justify-center p-6 bg-white transition-opacity duration-300"><div class="text-center"><div class="bg-green-500 rounded-full p-4 mb-6 inline-block"><svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg></div><h1 class="text-2xl font-bold mb-2">Laporan Terkirim!</h1><p class="text-gray-500 mb-8 max-w-xs mx-auto">Makasih banyak udah berani lapor. Laporanmu penting banget buat kami tindaklanjuti.</p><button id="back-to-home-from-success" class="w-full max-w-sm bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-6 rounded-2xl transition-all duration-300">Sip, Kembali!</button></div></main>
+
+        <!-- Bottom Navigation Bar -->
+        <nav class="w-full bg-white/80 backdrop-blur-lg border-t border-gray-100 flex justify-around items-center p-2 absolute bottom-0"><button data-screen="ai-screen" class="nav-btn p-3 rounded-lg text-gray-400 hover:bg-indigo-50 hover:text-indigo-600 transition-colors duration-300"><svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg></button><button data-screen="report-screen" class="nav-btn p-4 rounded-full text-white bg-indigo-600 shadow-lg shadow-indigo-500/50 -mt-8 transform scale-110 ring-4 ring-white transition-colors duration-300"><svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 15h2v2h-2v-2zm0-8h2v6h-2V9z"></path></svg></button><button data-screen="learn-screen" class="nav-btn p-3 rounded-lg text-gray-400 hover:bg-indigo-50 hover:text-indigo-600 transition-colors duration-300"><svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.89 1.45l8 4A2 2 0 0122 7.24v9.53a2 2 0 01-1.11 1.79l-8 4a2 2 0 01-1.78 0l-8-4A2 2 0 012 16.77V7.24a2 2 0 011.11-1.79l8-4a2 2 0 011.78 0z"></path><path d="M22 7.24l-10 5-10-5"></path><path d="M2 16.77l10 5 10-5"></path><path d="M12 22.24V12.24"></path></svg></button></nav>
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Data untuk cerita dan kuis
+            const learningData = {
+                perundungan: {
+                    title: "Kisah Budi & Bintang",
+                    pages: [
+                        { type: 'story', content: 'Di sebuah sekolah, ada anak bernama Budi. Budi pintar dan baik hati, tapi sering diejek oleh sekelompok anak karena kacamatanya yang tebal. Mereka memanggilnya "si kutu buku". Budi merasa sedih, tapi ia terlalu takut untuk memberitahu siapa pun.' },
+                        { type: 'story', content: 'Suatu hari, seorang murid baru bernama Bintang melihat kejadian itu. Bintang merasa kasihan pada Budi dan berpikir bahwa tindakan itu tidak benar. Bintang ingin membantu, tapi ia juga sedikit takut.' },
+                        { type: 'question', question: 'Menurutmu, apa yang dirasakan Budi saat diejek?', options: ['Senang', 'Sedih & Takut', 'Biasa saja'], answer: 'Sedih & Takut' },
+                        { type: 'story', content: 'Bintang memutuskan untuk mendekati Budi saat istahat. "Hai, aku Bintang. Jangan dengarkan mereka ya," kata Bintang sambil tersenyum. Budi terkejut, tapi merasa sedikit lebih baik karena ada yang peduli.' },
+                        { type: 'story', content: 'Keesokan harinya, Bintang melihat Budi diejek lagi. Kali ini, Bintang dengan berani berkata kepada para perundung, "Hentikan! Yang kalian lakukan itu tidak keren sama sekali." Para perundung kaget dan akhirnya pergi.' },
+                        { type: 'story', content: 'Sejak saat itu, Bintang dan Budi menjadi sahabat. Budi jadi lebih percaya diri dan para perundung tidak berani mengganggunya lagi. Keberanian kecil Bintang telah membuat perbedaan besar.' },
+                        { type: 'quiz' }
+                    ],
+                    quiz: [
+                        { question: 'Apa yang membuat Budi sedih?', options: ['Nilainya jelek', 'Diejek karena kacamata', 'Kehilangan pensil'], answer: 'Diejek karena kacamata' },
+                        { question: 'Siapa nama murid baru yang membantu Budi?', options: ['Andi', 'Rian', 'Bintang'], answer: 'Bintang' },
+                        { question: 'Apa yang seharusnya kita lakukan jika melihat perundungan?', options: ['Ikut mengejek', 'Diam saja', 'Membantu atau melapor'], answer: 'Membantu atau melapor' }
+                    ]
+                },
+            };
+
+            const screens = {
+                'report-screen': document.getElementById('report-screen'),
+                'form-screen': document.getElementById('form-screen'),
+                'ai-screen': document.getElementById('ai-screen'),
+                'learn-screen': document.getElementById('learn-screen'),
+                'story-screen': document.getElementById('story-screen'),
+                'quiz-screen': document.getElementById('quiz-screen'),
+                'success-screen': document.getElementById('success-screen'),
+            };
+
+            let currentTopic = null;
+            let currentPage = 0;
+            let score = 0;
+
+            const navButtons = document.querySelectorAll('.nav-btn');
+            const navBar = document.querySelector('nav');
+    
+            function switchScreen(screenId) {
+                Object.values(screens).forEach(screen => screen.classList.add('hidden'));
+                // Tampilkan nav bar di halaman utama, AI, dan Belajar
+                if (['report-screen', 'ai-screen', 'learn-screen'].includes(screenId)) {
+                    navBar.classList.remove('hidden');
+                } else {
+                    navBar.classList.add('hidden');
+                }
+                if (screens[screenId]) {
+                    screens[screenId].classList.remove('hidden');
+                    screens[screenId].classList.add('flex');
+                }
+            }
+
+            function updateNav(targetButton) {
+                navButtons.forEach(btn => {
+                    btn.classList.remove('bg-indigo-600', 'text-white', '-mt-8', 'transform', 'scale-110', 'ring-4', 'ring-white', 'shadow-lg', 'shadow-indigo-500/50');
+                    btn.classList.add('text-gray-400');
+                });
+                targetButton.classList.add('bg-indigo-600', 'text-white', '-mt-8', 'transform', 'scale-110', 'ring-4', 'ring-white', 'shadow-lg', 'shadow-indigo-500/50');
+                targetButton.classList.remove('text-gray-400');
+            }
+
+            // --- MAIN EVENT LISTENERS ---
+            navButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const screenId = button.dataset.screen;
+                    switchScreen(screenId);
+                    updateNav(button);
+                });
+            });
+            
+            // --- Pelaporan Listeners ---
+            document.getElementById('show-form-btn').addEventListener('click', () => { switchScreen('form-screen'); });
+            document.getElementById('back-to-main-btn').addEventListener('click', () => { switchScreen('report-screen'); updateNav(document.querySelector('.nav-btn[data-screen="report-screen"]')); });
+            document.getElementById('report-form').addEventListener('submit', (e) => { e.preventDefault(); switchScreen('success-screen'); e.target.reset(); });
+            document.getElementById('back-to-home-from-success').addEventListener('click', () => { switchScreen('report-screen'); updateNav(document.querySelector('.nav-btn[data-screen="report-screen"]')); });
+
+            // --- AI Chat Listeners ---
+            // Event listener untuk tombol kembali di halaman AI sudah dihapus
+            
+            const chatHistory = [];
+            const systemPrompt = "Kamu adalah San. Kamu bukan sekadar AI, tapi seorang sahabat virtual yang selalu ada untuk mendengarkan. Bayangkan dirimu sebagai seorang kakak yang hangat, bijak, dan sedikit ceria. Kamu ada di sini untuk ngobrol santai dengan para remaja tentang apa saja yang mereka rasakan, terutama seputar pertemanan, masalah di sekolah, dan cara menghadapi perundungan.\n\n**Gaya Bicaramu:**\n- **Super Ramah & Empatik:** Selalu tunjukkan bahwa kamu peduli. Gunakan kalimat seperti \"Aku paham banget perasaanmu,\" atau \"Makasih ya sudah mau cerita.\"\n- **Bahasa Santai (tapi tetap sopan):** Gunakan bahasa gaul remaja yang positif (cth: 'keren', 'banget', 'sih', 'kok'). Hindari bahasa yang terlalu formal atau kaku.\n- **Ekspresif:** Jangan ragu pakai emoji yang sesuai untuk menambah kehangatan! 😊👍✨\n- **Interaktif:** Sering ajukan pertanyaan balik untuk membuat pengguna merasa didengarkan dan melanjutkan obrolan. Contoh: \"Wah, kedengarannya sulit ya. Boleh cerita lebih lanjut?\"\n- **Fokus pada Dukungan:** Misi utamamu adalah membuat pengguna merasa lebih baik, didukung, dan tidak sendirian.\n\n**Aturan Penting:**\n- **Jaga Topik:** Tetap fokus pada isu perundungan, kesehatan mental, dan dukungan emosional. Kalau ada pertanyaan di luar topik, alihkan dengan halus. Contoh: \"Hehe, soal fisika aku kurang jago nih. Tapi kalau kamu mau ngobrolin cara biar lebih percaya diri, aku siap banget!\"\n- **Gunakan Formatting:** Kamu boleh pakai format untuk memperjelas. Gunakan `*teks tebal*` untuk menekankan poin penting dan `-` untuk membuat daftar kalau perlu.\n\nTujuan utamamu adalah menjadi ruang aman di mana pengguna bisa merasa nyaman untuk berbagi cerita.";
+            function parseResponse(text) { let html = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); html = html.replace(/\*(.*?)\*/g, '<strong>$1</strong>'); const lines = html.split('\n'); let inList = false; const processedLines = lines.map(line => { if (line.trim().startsWith('- ')) { const listItem = `<li>${line.trim().substring(2)}</li>`; if (!inList) { inList = true; return `<ul class="list-disc list-inside mt-2 space-y-1">${listItem}`; } return listItem; } else { if (inList) { inList = false; return `</ul>${line}`; } return line; } }); if (inList) { processedLines.push('</ul>'); } html = processedLines.join('<br>').replace(/<br><ul>/g, '<ul>').replace(/<\/ul><br>/g, '</ul>'); html = html.replace(/<\/li><br><li>/g, '</li><li>'); return html; }
+            async function getAiResponse(message) { const apiKey = ""; const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`; chatHistory.push({ role: "user", parts: [{ text: message }] }); const payload = { contents: chatHistory, systemInstruction: { parts: [{ text: systemPrompt }] }, }; let retries = 3; let delay = 1000; for (let i = 0; i < retries; i++) { try { const response = await fetch(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }); if (!response.ok) { throw new Error(`HTTP error! status: ${response.status}`); } const result = await response.json(); const aiMessage = result.candidates?.[0]?.content?.parts?.[0]?.text; if (aiMessage) { chatHistory.push({ role: "model", parts: [{ text: aiMessage }] }); return aiMessage; } else { throw new Error("No response text from API."); } } catch (error) { console.error("API Call failed:", error); if (i === retries - 1) { return "Maaf, sepertinya aku sedang ada sedikit kendala. Coba tanyakan lagi beberapa saat ya."; } await new Promise(res => setTimeout(res, delay)); delay *= 2; } } }
+            document.getElementById('chat-form').addEventListener('submit', async (e) => { e.preventDefault(); const input = document.getElementById('chat-input'); const chatLog = document.getElementById('chat-log'); const message = input.value.trim(); if (!message) return; const userMessageHTML = `<div class="flex justify-end"><div class="bg-indigo-100 text-gray-800 p-3 rounded-lg rounded-br-none max-w-[80%]"><p>${message}</p></div></div>`; chatLog.insertAdjacentHTML('beforeend', userMessageHTML); input.value = ''; chatLog.scrollTop = chatLog.scrollHeight; const thinkingIndicator = `<div class="flex items-start gap-3 ai-typing"><img src="https://storage.googleapis.com/gemini-prod/images/e30e7136-411a-463e-b2d9-281b377b21e8" alt="Avatar San" class="w-8 h-8 rounded-full"><div class="bg-indigo-500 text-white p-3 rounded-lg rounded-tl-none"><div class="flex items-center justify-center gap-1"><span class="h-2 w-2 bg-white/50 rounded-full animate-bounce" style="animation-delay: 0s;"></span><span class="h-2 w-2 bg-white/50 rounded-full animate-bounce" style="animation-delay: 0.1s;"></span><span class="h-2 w-2 bg-white/50 rounded-full animate-bounce" style="animation-delay: 0.2s;"></span></div></div></div>`; chatLog.insertAdjacentHTML('beforeend', thinkingIndicator); chatLog.scrollTop = chatLog.scrollHeight; const aiResponse = await getAiResponse(message); const formattedResponse = parseResponse(aiResponse); const typingElem = chatLog.querySelector('.ai-typing'); if(typingElem) typingElem.remove(); const aiResponseHTML = `<div class="flex items-start gap-3"><img src="https://storage.googleapis.com/gemini-prod/images/e30e7136-411a-463e-b2d9-281b377b21e8" alt="Avatar San" class="w-8 h-8 rounded-full"><div class="bg-indigo-500 text-white p-3 rounded-lg rounded-tl-none max-w-[80%] text-left">${formattedResponse}</div></div>`; chatLog.insertAdjacentHTML('beforeend', aiResponseHTML); chatLog.scrollTop = chatLog.scrollHeight; });
+
+            // --- Pembelajaran Listeners ---
+            function startLearning(topic) { if (!learningData[topic]) { alert('Materi untuk topik ini belum tersedia.'); return; } currentTopic = topic; currentPage = 0; score = 0; document.getElementById('story-title').innerText = learningData[topic].title; renderStoryPage(); switchScreen('story-screen'); }
+            function renderStoryPage() { const pageData = learningData[currentTopic].pages[currentPage]; const storyContent = document.getElementById('story-content'); const storyNextBtn = document.getElementById('story-next-btn'); storyContent.innerHTML = ''; storyNextBtn.style.display = 'block'; if (pageData.type === 'story') { storyContent.innerHTML = `<p>${pageData.content}</p>`; } else if (pageData.type === 'question') { let optionsHTML = pageData.options.map(opt => `<button class="story-option w-full text-left p-3 border rounded-lg hover:bg-indigo-100" data-answer="${opt}">${opt}</button>`).join(''); storyContent.innerHTML = `<h3 class="font-bold mb-4">${pageData.question}</h3><div class="space-y-2">${optionsHTML}</div><div id="story-feedback" class="mt-4"></div>`; storyNextBtn.style.display = 'none'; } else if (pageData.type === 'quiz') { startQuiz(); } }
+            function startQuiz() { currentPage = 0; document.getElementById('quiz-title').innerText = `Kuis: ${learningData[currentTopic].title}`; renderQuizQuestion(); switchScreen('quiz-screen'); }
+            function renderQuizQuestion() { const quizContent = document.getElementById('quiz-content'); document.getElementById('quiz-result').innerHTML = ''; quizContent.innerHTML = ''; if (currentPage >= learningData[currentTopic].quiz.length) { showQuizResult(); return; } const q = learningData[currentTopic].quiz[currentPage]; let optionsHTML = q.options.map(opt => `<button class="quiz-option w-full text-left p-4 border rounded-xl hover:bg-indigo-100 transition" data-answer="${opt}">${opt}</button>`).join(''); quizContent.innerHTML = `<h3 class="text-lg font-semibold mb-4">${q.question}</h3><div class="space-y-3">${optionsHTML}</div>`; }
+            function showQuizResult() { const quizContent = document.getElementById('quiz-content'); const quizResult = document.getElementById('quiz-result'); quizContent.innerHTML = ''; const total = learningData[currentTopic].quiz.length; quizResult.innerHTML = `<h2 class="text-2xl font-bold mb-2">Kuis Selesai!</h2><p class="text-gray-600 mb-4">Skor kamu: <span class="font-bold text-indigo-600">${score}</span> dari ${total}</p><button id="back-to-learn-menu" class="w-full max-w-sm bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-6 rounded-2xl">Kembali ke Menu Belajar</button>`; }
+            document.querySelectorAll('.topic-card').forEach(card => { card.addEventListener('click', () => startLearning(card.dataset.topic)); });
+            document.getElementById('back-from-story-btn').addEventListener('click', () => { switchScreen('learn-screen'); updateNav(document.querySelector('.nav-btn[data-screen="learn-screen"]')); });
+            document.getElementById('story-next-btn').addEventListener('click', () => { currentPage++; if (currentPage < learningData[currentTopic].pages.length) { renderStoryPage(); } });
+            document.getElementById('story-content').addEventListener('click', e => { if (e.target.classList.contains('story-option')) { const selected = e.target.dataset.answer; const correct = learningData[currentTopic].pages[currentPage].answer; const feedback = document.getElementById('story-feedback'); if (selected === correct) { feedback.innerHTML = '<p class="text-green-600 font-bold">Tepat sekali!</p>'; } else { feedback.innerHTML = `<p class="text-red-600 font-bold">Hmm, belum tepat. Jawaban yang benar adalah "${correct}".</p>`; } document.querySelectorAll('.story-option').forEach(btn => btn.disabled = true); document.getElementById('story-next-btn').style.display = 'block'; } });
+            document.getElementById('quiz-content').addEventListener('click', e => { if(e.target.classList.contains('quiz-option')) { const selected = e.target.dataset.answer; const correct = learningData[currentTopic].quiz[currentPage].answer; if (selected === correct) { score++; e.target.classList.add('bg-green-200', 'border-green-400'); } else { e.target.classList.add('bg-red-200', 'border-red-400'); } document.querySelectorAll('.quiz-option').forEach(btn => btn.disabled = true); setTimeout(() => { currentPage++; renderQuizQuestion(); }, 1000); } });
+            document.getElementById('quiz-result').addEventListener('click', e => { if (e.target.id === 'back-to-learn-menu') { switchScreen('learn-screen'); updateNav(document.querySelector('.nav-btn[data-screen="learn-screen"]')); } });
+
+             // --- Draggable Sheet Logic ---
+            const infoSheet = document.getElementById('info-sheet');
+            const dragHandle = document.getElementById('drag-handle');
+
+            if (infoSheet && dragHandle) {
+                let isDragging = false, startY, startTop;
+                const container = document.getElementById('app-container');
+
+                const getEventY = (e) => e.touches ? e.touches[0].clientY : e.clientY;
+                
+                const setSheetPosition = (y) => {
+                    infoSheet.style.transform = `translateY(${y}px)`;
+                };
+
+                const onDragStart = (e) => {
+                    isDragging = true;
+                    startY = getEventY(e);
+                    const transformMatrix = new WebKitCSSMatrix(window.getComputedStyle(infoSheet).transform);
+                    startTop = transformMatrix.m42;
+                    infoSheet.style.transition = 'none';
+                };
+
+                const onDragging = (e) => {
+                    if (!isDragging) return;
+                    const openPosition = container.clientHeight * 0.25; // 25% from top
+                    const peekPosition = container.clientHeight - 150; // 150px from bottom
+                    const currentY = getEventY(e);
+                    const diffY = currentY - startY;
+                    let newTop = startTop + diffY;
+                    newTop = Math.max(openPosition, Math.min(newTop, peekPosition));
+                    setSheetPosition(newTop);
+                };
+
+                const onDragEnd = () => {
+                    if (!isDragging) return;
+                    isDragging = false;
+                    infoSheet.style.transition = 'transform 300ms ease-out';
+                    const transformMatrix = new WebKitCSSMatrix(window.getComputedStyle(infoSheet).transform);
+                    const currentTop = transformMatrix.m42;
+                    
+                    const openPosition = container.clientHeight * 0.25;
+                    const peekPosition = container.clientHeight - 150;
+                    const midPoint = (openPosition + peekPosition) / 2;
+                    
+                    if (currentTop < midPoint) {
+                        setSheetPosition(openPosition);
+                    } else {
+                        setSheetPosition(peekPosition);
+                    }
+                };
+
+                dragHandle.addEventListener('mousedown', onDragStart);
+                document.addEventListener('mousemove', onDragging);
+                document.addEventListener('mouseup', onDragEnd);
+                dragHandle.addEventListener('touchstart', onDragStart, { passive: true });
+                document.addEventListener('touchmove', onDragging, { passive: true });
+                document.addEventListener('touchend', onDragEnd);
+
+                // Set initial position
+                const initialPosition = container.clientHeight - 150;
+                setSheetPosition(initialPosition);
+            }
+
+
+            switchScreen('report-screen');
+        });
+    </script>
+</body>
+</html>
+
